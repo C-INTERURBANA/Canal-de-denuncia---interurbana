@@ -25,7 +25,12 @@ h1 { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
 .opt-label { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #dadce0; border-radius: 20px; cursor: pointer; font-size: 13px; color: #3c4043; background: #fff; transition: all 0.15s; user-select: none; }
 .opt-label:hover { border-color: #1a73e8; color: #1a73e8; background: #f0f4ff; }
 .opt-label.selected { border-color: #1a73e8; color: #1a73e8; background: #e8f0fe; font-weight: 500; }
-.opt-label input { display: none; }
+.opt-label input { accent-color: #1a73e8; }
+.opt-label:focus-within, .type-card:focus-visible, button:focus-visible { outline: 3px solid #174ea6; outline-offset: 3px; }
+button:disabled { opacity: 0.7; cursor: default; }
+.type-card { width: 100%; text-align: left; font-family: inherit; }
+.field-label { display: block; }
+.pending-box { margin-top: 20px; padding: 18px; background: #fff8e1; border: 1px solid #d6ad36; border-radius: 10px; }
 .type-card { background: #fff; border-radius: 12px; border: 2px solid #dadce0; padding: 18px 20px; margin-bottom: 12px; cursor: pointer; transition: all 0.15s; }
 .type-card:hover { border-color: #1a73e8; }
 .type-card.selected { border-color: #1a73e8; background: #e8f0fe; }
@@ -55,175 +60,176 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
   </div>
   <h1>Canal de Comunicación</h1>
   <p class="intro">A través de este canal puedes poner en conocimiento de la empresa situaciones de conflicto, acoso o discriminación, así como incidencias relacionadas con el medio ambiente o con la protección de datos personales.</p>
-  <div class="anon-banner">&#128274; Este canal es <strong>ANÓNIMO</strong>. No se solicita ni se registra tu nombre, DNI ni ningún dato que permita identificarte.</div>
-  <div class="legal-box">La información facilitada se tratará con la debida confidencialidad y se utilizará exclusivamente para analizar y, en su caso, dar respuesta a los hechos comunicados, conforme a los protocolos internos de la empresa.</div>
+  <div class="anon-banner">&#128274; Puedes comunicar los hechos sin indicar tu nombre ni DNI. El formulario no solicita estos datos. La obra, la fecha y los detalles del relato pueden permitir identificarte. Utiliza preferentemente un dispositivo y una red personales. Los proveedores de alojamiento y recepción pueden tratar datos técnicos de conexión; no se garantiza la ausencia de esos registros.</div>
+  <div class="legal-box">La información facilitada se tratará con la debida confidencialidad y se utilizará exclusivamente para analizar y, en su caso, dar respuesta a los hechos comunicados, conforme a los protocolos internos de la empresa. Incluye únicamente los datos personales necesarios para explicar los hechos y evita información sensible que no sea pertinente.</div>
 </div>
 
 <!-- PASO 1: elegir tipo -->
 <div id="step-tipo">
-  <div class="section-label">¿Qué tipo de comunicación querés realizar?</div>
-  <div class="type-card" id="tipo-acoso" onclick="elegirTipo('acoso')">
-    <div class="type-title">Conflicto, acoso o discriminación</div>
-    <div class="type-desc">Situaciones de acoso psicosocial, sexual, por razón de sexo o discriminación LGBTI, conflicto interpersonal u otras discriminaciones.</div>
-  </div>
-  <div class="type-card" id="tipo-ambiente" onclick="elegirTipo('ambiente')">
-    <div class="type-title">Medio ambiente</div>
-    <div class="type-desc">Vertidos, gestión incorrecta de residuos, emisiones, ruido, afecciones al entorno u otros incumplimientos ambientales en obra o en las instalaciones.</div>
-  </div>
-  <div class="type-card" id="tipo-datos" onclick="elegirTipo('datos')">
-    <div class="type-title">Protección de datos</div>
-    <div class="type-desc">Incidencias en el tratamiento de datos personales: accesos indebidos, pérdida o extravío de documentación o dispositivos, envíos erróneos o difusión no autorizada.</div>
-  </div>
+  <div class="section-label">¿Qué tipo de comunicación quieres realizar?</div>
+  <button type="button" class="type-card" id="tipo-acoso" onclick="elegirTipo('acoso')">
+<span class="type-title" style="display:block">Conflicto, acoso o discriminación</span>
+<span class="type-desc" style="display:block">Situaciones de acoso psicosocial, sexual, por razón de sexo o discriminación LGBTI, conflicto interpersonal u otras discriminaciones.</span>
+</button>
+  <button type="button" class="type-card" id="tipo-ambiente" onclick="elegirTipo('ambiente')">
+<span class="type-title" style="display:block">Medio ambiente</span>
+<span class="type-desc" style="display:block">Vertidos, gestión incorrecta de residuos, emisiones, ruido, afecciones al entorno u otros incumplimientos ambientales en obra o en las instalaciones.</span>
+</button>
+  <button type="button" class="type-card" id="tipo-datos" onclick="elegirTipo('datos')">
+<span class="type-title" style="display:block">Protección de datos</span>
+<span class="type-desc" style="display:block">Incidencias en el tratamiento de datos personales: accesos indebidos, pérdida o extravío de documentación o dispositivos, envíos erróneos o difusión no autorizada.</span>
+</button>
 </div>
 
 <!-- PASO 2a: formulario ACOSO -->
 <div id="form-acoso" class="hidden">
   <div class="section-label">Solicitud de intervención</div>
+<p>Son obligatorios el tipo de comunicación y la descripción. Los demás campos son opcionales.</p>
 
   <div class="card" id="f_rol">
-    <div class="field-label">¿En calidad de qué realizás esta comunicación?</div>
+    <div class="field-label">¿En calidad de qué realizas esta comunicación?</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('rol','Persona afectada',this)"><input type="radio" name="rol">Persona afectada</label>
-      <label class="opt-label" onclick="pick('rol','Testigo',this)"><input type="radio" name="rol">Testigo</label>
-      <label class="opt-label" onclick="pick('rol','Otros',this)"><input type="radio" name="rol">Otros</label>
+      <label class="opt-label"><input type="radio" name="rol" onchange="pick('rol','Persona afectada',this.parentElement)">Persona afectada</label>
+      <label class="opt-label"><input type="radio" name="rol" onchange="pick('rol','Testigo',this.parentElement)">Testigo</label>
+      <label class="opt-label"><input type="radio" name="rol" onchange="pick('rol','Otros',this.parentElement)">Otros</label>
     </div>
   </div>
 
   <div class="card" id="f_tipoacoso">
     <div class="field-label">Tipo de acoso o conflicto</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('tipoAcoso','Laboral',this)"><input type="radio" name="tipoAcoso">Laboral</label>
-      <label class="opt-label" onclick="pick('tipoAcoso','Sexual',this)"><input type="radio" name="tipoAcoso">Sexual</label>
-      <label class="opt-label" onclick="pick('tipoAcoso','Razón de sexo o discriminación LGBTI',this)"><input type="radio" name="tipoAcoso">Razón de sexo o discriminación LGBTI</label>
-      <label class="opt-label" onclick="pick('tipoAcoso','Discriminación',this)"><input type="radio" name="tipoAcoso">Discriminación</label>
-      <label class="opt-label" onclick="pick('tipoAcoso','Conflicto interpersonal',this)"><input type="radio" name="tipoAcoso">Conflicto interpersonal</label>
-      <label class="opt-label" onclick="pick('tipoAcoso','Otras discriminaciones',this)"><input type="radio" name="tipoAcoso">Otras discriminaciones</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Laboral',this.parentElement)">Laboral</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Sexual',this.parentElement)">Sexual</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Razón de sexo o discriminación LGBTI',this.parentElement)">Razón de sexo o discriminación LGBTI</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Discriminación',this.parentElement)">Discriminación</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Conflicto interpersonal',this.parentElement)">Conflicto interpersonal</label>
+      <label class="opt-label"><input type="radio" name="tipoAcoso" onchange="pick('tipoAcoso','Otras discriminaciones',this.parentElement)">Otras discriminaciones</label>
     </div>
   </div>
 
   <div class="card" id="f_centro">
-    <div class="field-label">Centro de trabajo / obra</div>
-    <input type="text" id="in_centro" placeholder="Ej: Obra Embajada de Suecia">
+    <label class="field-label" for="in_centro">Centro de trabajo / obra</label>
+    <input maxlength="200" autocomplete="off" type="text" id="in_centro" placeholder="Ej: Obra Embajada de Suecia">
   </div>
 
   <div class="card" id="f_fecha_acoso">
-    <div class="field-label">Fecha del hecho</div>
+    <label class="field-label" for="in_fecha_acoso">Fecha del hecho</label>
     <input type="date" id="in_fecha_acoso">
   </div>
 
   <div class="card" id="f_testigo">
     <div class="field-label">¿Hubo testigos?</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('testigo','Sí',this)"><input type="radio" name="testigo">Sí</label>
-      <label class="opt-label" onclick="pick('testigo','No',this)"><input type="radio" name="testigo">No</label>
+      <label class="opt-label"><input type="radio" name="testigo" onchange="pick('testigo','Sí',this.parentElement)">Sí</label>
+      <label class="opt-label"><input type="radio" name="testigo" onchange="pick('testigo','No',this.parentElement)">No</label>
     </div>
   </div>
 
   <div class="card" id="f_desc_acoso">
-    <div class="field-label">Descripción de los hechos</div>
-    <textarea id="in_desc_acoso" placeholder="Describe con el mayor detalle posible qué ocurrió, cuándo y quiénes estuvieron implicados..."></textarea>
+    <label class="field-label" for="in_desc_acoso">Descripción de los hechos</label>
+    <textarea maxlength="10000" autocomplete="off" id="in_desc_acoso" placeholder="Describe con el mayor detalle posible qué ocurrió, cuándo y quiénes estuvieron implicados..."></textarea>
   </div>
 
   <button class="btn-primary" onclick="enviarAcoso()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
-  <p class="error-msg" id="err-acoso">&#9888; Completa el tipo de acoso y la descripción de los hechos antes de continuar.</p>
+  <p class="error-msg" role="alert" id="err-acoso">&#9888; Completa el tipo de acoso y la descripción de los hechos antes de continuar.</p>
 </div>
 
 <!-- PASO 2b: formulario MEDIO AMBIENTE -->
 <div id="form-ambiente" class="hidden">
   <div class="section-label">Comunicación de incidencia — Medio ambiente</div>
+<p>Son obligatorios el tipo de comunicación y la descripción. Los demás campos son opcionales.</p>
 
   <div class="card" id="f_tipoambiente">
     <div class="field-label">Tipo de incidencia ambiental</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('tipoAmbiente','Vertido o derrame',this)"><input type="radio" name="tipoAmbiente">Vertido o derrame</label>
-      <label class="opt-label" onclick="pick('tipoAmbiente','Gestión de residuos',this)"><input type="radio" name="tipoAmbiente">Gestión de residuos</label>
-      <label class="opt-label" onclick="pick('tipoAmbiente','Emisiones o polvo',this)"><input type="radio" name="tipoAmbiente">Emisiones o polvo</label>
-      <label class="opt-label" onclick="pick('tipoAmbiente','Ruido',this)"><input type="radio" name="tipoAmbiente">Ruido</label>
-      <label class="opt-label" onclick="pick('tipoAmbiente','Afección al entorno',this)"><input type="radio" name="tipoAmbiente">Afección al entorno</label>
-      <label class="opt-label" onclick="pick('tipoAmbiente','Otros',this)"><input type="radio" name="tipoAmbiente">Otros</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Vertido o derrame',this.parentElement)">Vertido o derrame</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Gestión de residuos',this.parentElement)">Gestión de residuos</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Emisiones o polvo',this.parentElement)">Emisiones o polvo</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Ruido',this.parentElement)">Ruido</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Afección al entorno',this.parentElement)">Afección al entorno</label>
+      <label class="opt-label"><input type="radio" name="tipoAmbiente" onchange="pick('tipoAmbiente','Otros',this.parentElement)">Otros</label>
     </div>
   </div>
 
   <div class="card" id="f_centro_amb">
-    <div class="field-label">Centro de trabajo / obra</div>
-    <input type="text" id="in_centro_amb" placeholder="Ej: Obra Embajada de Suecia">
+    <label class="field-label" for="in_centro_amb">Centro de trabajo / obra</label>
+    <input maxlength="200" autocomplete="off" type="text" id="in_centro_amb" placeholder="Ej: Obra Embajada de Suecia">
   </div>
 
   <div class="card" id="f_fecha_ambiente">
-    <div class="field-label">Fecha del hecho</div>
+    <label class="field-label" for="in_fecha_ambiente">Fecha del hecho</label>
     <input type="date" id="in_fecha_ambiente">
   </div>
 
   <div class="card" id="f_persiste">
-    <div class="field-label">¿Es recurrente este hecho?</div>
+    <div class="field-label">¿Sigue ocurriendo esta situación?</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('persiste','Sí',this)"><input type="radio" name="persiste">Sí</label>
-      <label class="opt-label" onclick="pick('persiste','No',this)"><input type="radio" name="persiste">No</label>
-      <label class="opt-label" onclick="pick('persiste','No lo sé',this)"><input type="radio" name="persiste">No lo sé</label>
+      <label class="opt-label"><input type="radio" name="persiste" onchange="pick('persiste','Sí',this.parentElement)">Sí</label>
+      <label class="opt-label"><input type="radio" name="persiste" onchange="pick('persiste','No',this.parentElement)">No</label>
+      <label class="opt-label"><input type="radio" name="persiste" onchange="pick('persiste','No lo sé',this.parentElement)">No lo sé</label>
     </div>
   </div>
 
   <div class="card" id="f_desc_ambiente">
-    <div class="field-label">Descripción de los hechos</div>
-    <textarea id="in_desc_ambiente" placeholder="Describe de la forma más detallada posible la incidencia ambiental: qué ocurrió, dónde exactamente, desde cuándo, materiales o residuos implicados y cualquier otra información relevante..."></textarea>
+    <label class="field-label" for="in_desc_ambiente">Descripción de los hechos</label>
+    <textarea maxlength="10000" autocomplete="off" id="in_desc_ambiente" placeholder="Describe de la forma más detallada posible la incidencia ambiental: qué ocurrió, dónde exactamente, desde cuándo, materiales o residuos implicados y cualquier otra información relevante..."></textarea>
   </div>
 
   <button class="btn-primary" onclick="enviarAmbiente()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
-  <p class="error-msg" id="err-ambiente">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
+  <p class="error-msg" role="alert" id="err-ambiente">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
 </div>
 
 <!-- PASO 2c: formulario PROTECCIÓN DE DATOS -->
 <div id="form-datos" class="hidden">
   <div class="section-label">Comunicación de incidencia — Protección de datos</div>
+<p>Son obligatorios el tipo de comunicación y la descripción. Los demás campos son opcionales.</p>
 
   <div class="card" id="f_tipodatos">
     <div class="field-label">Tipo de incidencia</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('tipoDatos','Acceso indebido a información',this)"><input type="radio" name="tipoDatos">Acceso indebido a información</label>
-      <label class="opt-label" onclick="pick('tipoDatos','Pérdida o extravío de documentación',this)"><input type="radio" name="tipoDatos">Pérdida o extravío de documentación</label>
-      <label class="opt-label" onclick="pick('tipoDatos','Pérdida o robo de dispositivo',this)"><input type="radio" name="tipoDatos">Pérdida o robo de dispositivo</label>
-      <label class="opt-label" onclick="pick('tipoDatos','Envío de información a destinatario erróneo',this)"><input type="radio" name="tipoDatos">Envío a destinatario erróneo</label>
-      <label class="opt-label" onclick="pick('tipoDatos','Difusión o publicación no autorizada',this)"><input type="radio" name="tipoDatos">Difusión no autorizada</label>
-      <label class="opt-label" onclick="pick('tipoDatos','Otros',this)"><input type="radio" name="tipoDatos">Otros</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Acceso indebido a información',this.parentElement)">Acceso indebido a información</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Pérdida o extravío de documentación',this.parentElement)">Pérdida o extravío de documentación</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Pérdida o robo de dispositivo',this.parentElement)">Pérdida o robo de dispositivo</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Envío de información a destinatario erróneo',this.parentElement)">Envío a destinatario erróneo</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Difusión o publicación no autorizada',this.parentElement)">Difusión no autorizada</label>
+      <label class="opt-label"><input type="radio" name="tipoDatos" onchange="pick('tipoDatos','Otros',this.parentElement)">Otros</label>
     </div>
   </div>
 
   <div class="card" id="f_fecha_datos">
-    <div class="field-label">Fecha del hecho</div>
+    <label class="field-label" for="in_fecha_datos">Fecha del hecho</label>
     <input type="date" id="in_fecha_datos">
   </div>
 
   <div class="card" id="f_afectados">
     <div class="field-label">¿A quién afecta la información implicada?</div>
     <div class="options">
-      <label class="opt-label" onclick="pick('afectados','Personal de la empresa',this)"><input type="radio" name="afectados">Personal de la empresa</label>
-      <label class="opt-label" onclick="pick('afectados','Clientes',this)"><input type="radio" name="afectados">Clientes</label>
-      <label class="opt-label" onclick="pick('afectados','Proveedores o subcontratas',this)"><input type="radio" name="afectados">Proveedores o subcontratas</label>
-      <label class="opt-label" onclick="pick('afectados','Todos',this)"><input type="radio" name="afectados">Todos</label>
-      <label class="opt-label" onclick="pick('afectados','No lo sé',this)"><input type="radio" name="afectados">No lo sé</label>
+      <label class="opt-label"><input type="radio" name="afectados" onchange="pick('afectados','Personal de la empresa',this.parentElement)">Personal de la empresa</label>
+      <label class="opt-label"><input type="radio" name="afectados" onchange="pick('afectados','Clientes',this.parentElement)">Clientes</label>
+      <label class="opt-label"><input type="radio" name="afectados" onchange="pick('afectados','Proveedores o subcontratas',this.parentElement)">Proveedores o subcontratas</label>
+      <label class="opt-label"><input type="radio" name="afectados" onchange="pick('afectados','Todos',this.parentElement)">Todos</label>
+      <label class="opt-label"><input type="radio" name="afectados" onchange="pick('afectados','No lo sé',this.parentElement)">No lo sé</label>
     </div>
   </div>
 
   <div class="card" id="f_desc_datos">
-    <div class="field-label">Descripción de los hechos</div>
-    <textarea id="in_desc_datos" placeholder="Describe de la forma más detallada posible la incidencia: qué información estaba implicada, cómo se produjo, si sigue accesible y cualquier otra información relevante. No incluyas datos personales de terceros."></textarea>
+    <label class="field-label" for="in_desc_datos">Descripción de los hechos</label>
+    <textarea maxlength="10000" autocomplete="off" id="in_desc_datos" placeholder="Describe de la forma más detallada posible la incidencia: qué información estaba implicada, cómo se produjo, si sigue accesible y cualquier otra información relevante. No incluyas datos personales de terceros."></textarea>
     <div class="hint">No incluyas nombres ni datos personales concretos en la descripción.</div>
   </div>
 
   <button class="btn-primary" onclick="enviarProteccionDatos()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
-  <p class="error-msg" id="err-datos">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
+  <p class="error-msg" role="alert" id="err-datos">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
 </div>
 
-<!-- CONFIRMACIÓN -->
-<div id="done" class="hidden">
-  <div class="done-box">
-    <div class="done-icon">&#9989;</div>
-    <div class="done-title">Comunicación enviada</div>
-    <div class="done-text">Tu comunicación se ha registrado de forma anónima. Será analizada conforme a los protocolos internos de la empresa.<br><br>Ya puedes cerrar esta ventana.</div>
-  </div>
+<!-- El receptor actual no devuelve una confirmación verificable. -->
+<div id="done" class="hidden pending-box" role="status" aria-live="polite" tabindex="-1">
+<h2 class="done-title">Recepción pendiente de confirmación</h2>
+<p>Se ha iniciado el envío, pero esta página no puede comprobar si la comunicación ha quedado registrada. Esto no es un justificante de recepción.</p>
+<p>El texto permanece en el formulario mientras mantengas esta página abierta. No se guarda una copia local automática. Evita repetir el envío sin comprobar antes la recepción, ya que podría duplicarse.</p>
 </div>
 
 </div>
@@ -231,6 +237,7 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
 var SHEET_URL = 'https://script.google.com/macros/s/AKfycbx-nczyi1bceghLH68Vk4BvVSIDQK3PewfdUdW0yYPwlREAtgA2XSH4oH68QNYs1Fvo7A/exec';
 
 var vals = {};
+var envioIniciado = false;
 
 function pick(campo, valor, el) {
   vals[campo] = valor;
@@ -261,33 +268,47 @@ function volver() {
 }
 
 function enviarDatos(data) {
-  var iframe = document.createElement('iframe');
-  iframe.name = 'hidden_frame_' + Date.now();
-  iframe.style.display = 'none';
-  document.body.appendChild(iframe);
-
-  var form = document.createElement('form');
-  form.method = 'POST';
-  form.action = SHEET_URL;
-  form.target = iframe.name;
-  form.style.display = 'none';
-  form.enctype = 'application/x-www-form-urlencoded';
-
-  Object.keys(data).forEach(function(key) {
-    var input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = key;
-    input.value = data[key];
-    form.appendChild(input);
+  if (envioIniciado) return;
+  var iframe;
+  var form;
+  try {
+    iframe = document.createElement('iframe');
+    iframe.name = 'hidden_frame_' + Date.now();
+    iframe.title = 'Transmisión de la comunicación';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+    form = document.createElement('form');
+    form.method = 'POST';
+    form.action = SHEET_URL;
+    form.target = iframe.name;
+    form.style.display = 'none';
+    form.enctype = 'application/x-www-form-urlencoded';
+    Object.keys(data).forEach(function(key) {
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = data[key];
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    // Un POST a un iframe externo no permite verificar que se haya guardado.
+    // Ni el evento load ni un temporizador equivalen a una confirmación.
+    form.submit();
+  } catch (error) {
+    if (form && form.parentNode) form.parentNode.removeChild(form);
+    if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    document.querySelectorAll('[id^="err-"]').forEach(function(el) {
+      el.textContent = 'No se ha podido iniciar el envío. El texto sigue en el formulario. Comprueba tu conexión e inténtalo de nuevo.';
+      el.style.display = 'block';
+    });
+    return;
+  }
+  envioIniciado = true;
+  document.querySelectorAll('.btn-primary').forEach(function(button) {
+    button.disabled = true;
+    button.textContent = 'Recepción pendiente de confirmación';
   });
-
-  document.body.appendChild(form);
-  form.submit();
-
-  setTimeout(function() {
-    if (form.parentNode) document.body.removeChild(form);
-    if (iframe.parentNode) document.body.removeChild(iframe);
-  }, 5000);
+  mostrarPendiente();
 }
 
 function mostrarError(id) {
@@ -298,12 +319,11 @@ function ocultarError(id) {
   document.getElementById(id).style.display = 'none';
 }
 
-function mostrarDone() {
-  document.getElementById('form-acoso').classList.add('hidden');
-  document.getElementById('form-ambiente').classList.add('hidden');
-  document.getElementById('form-datos').classList.add('hidden');
-  document.getElementById('done').classList.remove('hidden');
-  window.scrollTo({ top:0, behavior:'smooth' });
+function mostrarPendiente() {
+  var status = document.getElementById('done');
+  status.classList.remove('hidden');
+  status.focus();
+  status.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function enviarAcoso() {
@@ -321,11 +341,9 @@ function enviarAcoso() {
     centroTrabajo: document.getElementById('in_centro').value,
     fechaHecho: document.getElementById('in_fecha_acoso').value,
     testigos: vals.testigo || '',
-    ocupacion: document.getElementById('in_ocupacion').value,
     descripcion: desc
   };
   enviarDatos(data);
-  mostrarDone();
 }
 
 function enviarAmbiente() {
@@ -345,7 +363,6 @@ function enviarAmbiente() {
     descripcion: desc
   };
   enviarDatos(data);
-  mostrarDone();
 }
 
 function enviarProteccionDatos() {
@@ -364,7 +381,6 @@ function enviarProteccionDatos() {
     descripcion: desc
   };
   enviarDatos(data);
-  mostrarDone();
 }
 </script>
 </body>
