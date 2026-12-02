@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<base target="_top">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Canal de Comunicación — Interurbana</title>
 <style>
@@ -48,6 +50,10 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
 .done-icon { font-size: 40px; margin-bottom: 12px; }
 .done-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
 .done-text { font-size: 13px; color: #5f6368; line-height: 1.6; }
+details { margin-top: 12px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+input[type=password] { width:100%; padding:10px; font-size:14px; }
+.public-message { white-space:pre-wrap; overflow-wrap:anywhere; border-top:1px solid #ddd; margin-top:12px; padding-top:12px; }
 </style>
 </head>
 <body>
@@ -62,7 +68,13 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
   <p class="intro">A través de este canal puedes poner en conocimiento de la empresa situaciones de conflicto, acoso o discriminación, así como incidencias relacionadas con el medio ambiente o con la protección de datos personales.</p>
   <div class="anon-banner">&#128274; Puedes comunicar los hechos sin indicar tu nombre ni DNI. El formulario no solicita estos datos. La obra, la fecha y los detalles del relato pueden permitir identificarte. Utiliza preferentemente un dispositivo y una red personales. Los proveedores de alojamiento y recepción pueden tratar datos técnicos de conexión; no se garantiza la ausencia de esos registros.</div>
   <div class="legal-box">La información facilitada se tratará con la debida confidencialidad y se utilizará exclusivamente para analizar y, en su caso, dar respuesta a los hechos comunicados, conforme a los protocolos internos de la empresa. Incluye únicamente los datos personales necesarios para explicar los hechos y evita información sensible que no sea pertinente.</div>
+<details><summary>Privacidad, reunión y canales externos</summary>
+<h2 class="field-label">Información sobre protección de datos</h2><pre id="privacy-info"></pre>
+<h2 class="field-label">Cómo solicitar una reunión</h2><pre id="meeting-info"></pre>
+<h2 class="field-label">Canales externos</h2><pre id="external-info"></pre></details>
 </div>
+<p id="service-status" role="status">Comprobando disponibilidad del canal…</p>
+<button class="btn-secondary" onclick="openTracking()">Consultar una comunicación o aportar información</button>
 
 <!-- PASO 1: elegir tipo -->
 <div id="step-tipo">
@@ -130,7 +142,7 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
     <textarea maxlength="10000" autocomplete="off" id="in_desc_acoso" placeholder="Describe con el mayor detalle posible qué ocurrió, cuándo y quiénes estuvieron implicados..."></textarea>
   </div>
 
-  <button class="btn-primary" onclick="enviarAcoso()">Enviar comunicación</button>
+  <button disabled class="btn-primary" onclick="enviarAcoso()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
   <p class="error-msg" role="alert" id="err-acoso">&#9888; Completa el tipo de acoso y la descripción de los hechos antes de continuar.</p>
 </div>
@@ -176,7 +188,7 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
     <textarea maxlength="10000" autocomplete="off" id="in_desc_ambiente" placeholder="Describe de la forma más detallada posible la incidencia ambiental: qué ocurrió, dónde exactamente, desde cuándo, materiales o residuos implicados y cualquier otra información relevante..."></textarea>
   </div>
 
-  <button class="btn-primary" onclick="enviarAmbiente()">Enviar comunicación</button>
+  <button disabled class="btn-primary" onclick="enviarAmbiente()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
   <p class="error-msg" role="alert" id="err-ambiente">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
 </div>
@@ -220,24 +232,45 @@ textarea:focus, input:focus { outline: none; border-color: #1a73e8; }
     <div class="hint">No incluyas nombres ni datos personales concretos en la descripción.</div>
   </div>
 
-  <button class="btn-primary" onclick="enviarProteccionDatos()">Enviar comunicación</button>
+  <button disabled class="btn-primary" onclick="enviarProteccionDatos()">Enviar comunicación</button>
   <button class="btn-secondary" onclick="volver()">Volver</button>
   <p class="error-msg" role="alert" id="err-datos">&#9888; Completa el tipo de incidencia y la descripción de los hechos antes de continuar.</p>
 </div>
 
-<!-- El receptor actual no devuelve una confirmación verificable. -->
-<div id="done" class="hidden pending-box" role="status" aria-live="polite" tabindex="-1">
-<h2 class="done-title">Recepción pendiente de confirmación</h2>
-<p>Se ha iniciado el envío, pero esta página no puede comprobar si la comunicación ha quedado registrada. Esto no es un justificante de recepción.</p>
-<p>El texto permanece en el formulario mientras mantengas esta página abierta. No se guarda una copia local automática. Evita repetir el envío sin comprobar antes la recepción, ya que podría duplicarse.</p>
+<div id="access-panel" class="card hidden" tabindex="-1">
+<h2 class="done-title">Guarda tu código privado</h2>
+<p>Este código permite acceder al seguimiento. Cópialo y consérvalo en un lugar privado. No lo compartas. Si lo pierdes, no podremos recuperarlo ni identificar tu comunicación por tu nombre.</p>
+<label for="access-code">Código de acceso (referencia y clave)</label>
+<textarea id="access-code" readonly autocomplete="off" spellcheck="false"></textarea>
+<button class="btn-secondary" onclick="downloadReceipt()">Descargar código y justificante disponible</button>
+<p id="send-status" role="status" aria-live="polite"></p>
+<button id="retry-send" class="btn-secondary hidden" onclick="retrySubmission()">Reintentar el mismo envío</button>
+</div>
+<div id="done" class="hidden done-box" role="status" tabindex="-1">
+<h2 class="done-title">Comunicación registrada</h2>
+<p id="receipt-text"></p><p>Guarda el código privado anterior para consultar el estado y aportar información. La recepción no implica que los hechos hayan sido comprobados.</p>
+<button class="btn-secondary" onclick="openTracking()">Consultar el seguimiento</button>
+</div>
+<div id="tracking" class="hidden card" tabindex="-1">
+<h2 class="done-title">Seguimiento de una comunicación</h2>
+<label for="tracking-code">Código privado de acceso</label>
+<input id="tracking-code" type="password" autocomplete="off" spellcheck="false" maxlength="97">
+<button id="lookup-button" class="btn-secondary" onclick="lookupCase()">Consultar</button>
+<p id="tracking-status" role="status" aria-live="polite"></p>
+<div id="tracking-result" class="hidden"><p id="case-summary"></p><p id="case-response" class="public-message"></p><div id="case-messages"></div>
+<label for="message-text">Información adicional o solicitud de reunión</label>
+<textarea id="message-text" maxlength="10000" autocomplete="off"></textarea>
+<p>Incluye solo la información necesaria. Para pedir una reunión, sigue las instrucciones de la cabecera o solicita su coordinación aquí.</p>
+<button id="message-button" class="btn-secondary" onclick="sendMessage()">Enviar aportación</button>
+<p id="message-status" role="status" aria-live="polite"></p></div>
+<button class="btn-secondary" onclick="volver()">Volver al inicio</button>
 </div>
 
 </div>
 <script>
-var SHEET_URL = 'https://script.google.com/macros/s/AKfycbx-nczyi1bceghLH68Vk4BvVSIDQK3PewfdUdW0yYPwlREAtgA2XSH4oH68QNYs1Fvo7A/exec';
 
 var vals = {};
-var envioIniciado = false;
+
 
 function pick(campo, valor, el) {
   vals[campo] = valor;
@@ -260,6 +293,7 @@ function elegirTipo(tipo) {
 }
 
 function volver() {
+  document.getElementById('tracking').classList.add('hidden');
   document.getElementById('form-acoso').classList.add('hidden');
   document.getElementById('form-ambiente').classList.add('hidden');
   document.getElementById('form-datos').classList.add('hidden');
@@ -267,49 +301,6 @@ function volver() {
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 
-function enviarDatos(data) {
-  if (envioIniciado) return;
-  var iframe;
-  var form;
-  try {
-    iframe = document.createElement('iframe');
-    iframe.name = 'hidden_frame_' + Date.now();
-    iframe.title = 'Transmisión de la comunicación';
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-    form = document.createElement('form');
-    form.method = 'POST';
-    form.action = SHEET_URL;
-    form.target = iframe.name;
-    form.style.display = 'none';
-    form.enctype = 'application/x-www-form-urlencoded';
-    Object.keys(data).forEach(function(key) {
-      var input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = data[key];
-      form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    // Un POST a un iframe externo no permite verificar que se haya guardado.
-    // Ni el evento load ni un temporizador equivalen a una confirmación.
-    form.submit();
-  } catch (error) {
-    if (form && form.parentNode) form.parentNode.removeChild(form);
-    if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
-    document.querySelectorAll('[id^="err-"]').forEach(function(el) {
-      el.textContent = 'No se ha podido iniciar el envío. El texto sigue en el formulario. Comprueba tu conexión e inténtalo de nuevo.';
-      el.style.display = 'block';
-    });
-    return;
-  }
-  envioIniciado = true;
-  document.querySelectorAll('.btn-primary').forEach(function(button) {
-    button.disabled = true;
-    button.textContent = 'Recepción pendiente de confirmación';
-  });
-  mostrarPendiente();
-}
 
 function mostrarError(id) {
   document.getElementById(id).style.display = 'block';
@@ -319,12 +310,6 @@ function ocultarError(id) {
   document.getElementById(id).style.display = 'none';
 }
 
-function mostrarPendiente() {
-  var status = document.getElementById('done');
-  status.classList.remove('hidden');
-  status.focus();
-  status.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
 
 function enviarAcoso() {
   var desc = document.getElementById('in_desc_acoso').value.trim();
@@ -334,7 +319,6 @@ function enviarAcoso() {
   }
   ocultarError('err-acoso');
   var data = {
-    timestamp: new Date().toLocaleString('es-ES'),
     tipoComunicacion: 'Conflicto/Acoso',
     rol: vals.rol || '',
     tipoAcoso: vals.tipoAcoso || '',
@@ -354,7 +338,6 @@ function enviarAmbiente() {
   }
   ocultarError('err-ambiente');
   var data = {
-    timestamp: new Date().toLocaleString('es-ES'),
     tipoComunicacion: 'Medio Ambiente',
     tipoIncidencia: vals.tipoAmbiente || '',
     centroTrabajo: document.getElementById('in_centro_amb').value,
@@ -373,7 +356,6 @@ function enviarProteccionDatos() {
   }
   ocultarError('err-datos');
   var data = {
-    timestamp: new Date().toLocaleString('es-ES'),
     tipoComunicacion: 'Protección de Datos',
     tipoIncidencia: vals.tipoDatos || '',
     fechaHecho: document.getElementById('in_fecha_datos').value,
@@ -382,6 +364,102 @@ function enviarProteccionDatos() {
   };
   enviarDatos(data);
 }
+var serviceReady=false, lastRequest=null, confirmedReceipt=null, sending=false, pendingMessage=null, messageBusy=false;
+function el(id){return document.getElementById(id);}
+function rpc(name,data,success,failure){
+  if(!(window.google&&google.script&&google.script.run)){failure();return;}
+  try {var call=google.script.run.withSuccessHandler(success).withFailureHandler(failure);if(name==='getPublicConfig')call.getPublicConfig();else call[name](data);}catch(error){failure();}
+}
+function randomHex(bytes){var a=new Uint8Array(bytes);window.crypto.getRandomValues(a);return Array.from(a,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');}
+function setSendButtons(disabled){document.querySelectorAll('.btn-primary').forEach(function(b){b.disabled=disabled;});}
+function lockFields(disabled){document.querySelectorAll('#form-acoso input, #form-acoso textarea, #form-ambiente input, #form-ambiente textarea, #form-datos input, #form-datos textarea').forEach(function(n){n.disabled=disabled;});}
+function showCode(){el('access-code').value=lastRequest.reference+'.'+lastRequest.secret;el('access-panel').classList.remove('hidden');}
+function enviarDatos(data){
+  if(sending||confirmedReceipt)return;
+  if(!serviceReady){el('service-status').textContent='El canal no está disponible. Consulta las vías alternativas en la cabecera.';return;}
+  if(!lastRequest){
+    try{lastRequest={reference:randomHex(16),secret:randomHex(32),data:data};}catch(error){el('service-status').textContent='Este navegador no permite generar un código seguro. Utiliza un navegador actualizado.';return;}
+  }
+  retrySubmission();
+}
+function retrySubmission(){
+  if(!lastRequest||sending||confirmedReceipt)return;
+  sending=true;lockFields(true);setSendButtons(true);showCode();
+  el('retry-send').classList.add('hidden');el('send-status').textContent='Guardando la comunicación. Espera la confirmación y conserva el código.';
+  el('access-panel').scrollIntoView({behavior:'smooth',block:'center'});
+  var submittedRequest=lastRequest;
+  var completed=false;
+  var timer=setTimeout(function(){if(!completed)uncertain();},40000);
+  function uncertain(){
+    if(confirmedReceipt||lastRequest!==submittedRequest)return;
+    sending=false;el('send-status').textContent='No se ha podido confirmar la recepción. Conserva el código: puedes consultar el seguimiento o reintentar el mismo envío sin duplicarlo.';el('retry-send').classList.remove('hidden');
+  }
+  rpc('submitCommunication',submittedRequest,function(result){
+    completed=true;clearTimeout(timer);if(lastRequest!==submittedRequest)return; sending=false;
+    if(confirmedReceipt)return;
+    if(result&&result.ok&&result.reference===lastRequest.reference&&typeof result.receivedAt==='string'){
+      confirmedReceipt=result;el('retry-send').classList.add('hidden');el('send-status').textContent='Registro confirmado.';
+      ['form-acoso','form-ambiente','form-datos','step-tipo'].forEach(function(id){el(id).classList.add('hidden');});
+      el('receipt-text').textContent='Referencia: '+result.reference+'. Recibida: '+formatDate(result.receivedAt)+'.';
+      el('done').classList.remove('hidden');el('done').focus();
+    }else if(result&&result.code==='DATA'){
+      el('send-status').textContent=result.message;lastRequest=null;lockFields(false);setSendButtons(!serviceReady);el('retry-send').classList.add('hidden');
+    }else{
+      uncertain();if(result&&result.message)el('send-status').textContent=result.message+' Conserva el código para consultar o reintentar el mismo envío.';
+    }
+  },function(){completed=true;clearTimeout(timer);uncertain();});
+}
+function formatDate(value){var date=new Date(value);return isNaN(date.getTime())?String(value):date.toLocaleString('es-ES',{timeZone:'Europe/Madrid'});}
+function downloadReceipt(){
+  if(!lastRequest)return;
+  var status=confirmedReceipt?'REGISTRO CONFIRMADO\nRecibida: '+formatDate(confirmedReceipt.receivedAt):'RECEPCIÓN NO CONFIRMADA. Este archivo no acredita el registro.';
+  var text='Canal de Comunicación - Constructora Interurbana S.A.\n'+status+'\nReferencia: '+lastRequest.reference+'\nCódigo privado: '+lastRequest.reference+'.'+lastRequest.secret+'\nConserva este código en un lugar privado. Permite consultar y aportar información. No lo compartas.\n';
+  var url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));var a=document.createElement('a');a.href=url;a.download='canal-codigo-privado.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},10000);
+}
+function openTracking(){
+  ['form-acoso','form-ambiente','form-datos','step-tipo'].forEach(function(id){el(id).classList.add('hidden');});
+  el('tracking').classList.remove('hidden');if(lastRequest)el('tracking-code').value=lastRequest.reference+'.'+lastRequest.secret;el('tracking').focus();
+}
+function credentialsFromInput(){
+  var parts=el('tracking-code').value.trim().split('.');
+  if(parts.length!==2||!/^[a-f0-9]{32}$/.test(parts[0])||!/^[a-f0-9]{64}$/.test(parts[1]))return null;
+  return {reference:parts[0],secret:parts[1]};
+}
+var lookupVersion=0;
+function lookupCase(){
+  var auth=credentialsFromInput(), version=++lookupVersion;
+  el('tracking-result').classList.add('hidden');el('case-summary').textContent='';el('case-response').textContent='';el('case-messages').textContent='';
+  if(!auth){el('tracking-status').textContent='Introduce el código privado completo (referencia.clave).';return;}
+  el('tracking-status').textContent='Consultando…';
+  rpc('getCommunication',auth,function(r){
+    if(version!==lookupVersion)return;
+    var current=credentialsFromInput();if(!current||current.reference!==auth.reference||current.secret!==auth.secret)return;
+    if(!r||!r.ok){el('tracking-status').textContent=(r&&r.message)||'No se ha podido consultar. Inténtalo más tarde.';return;}
+    el('tracking-status').textContent='Consulta completada.';el('tracking-result').classList.remove('hidden');
+    el('case-summary').textContent='Referencia: '+r.reference+'. Recibida: '+formatDate(r.receivedAt)+'. Estado: '+r.status;
+    el('case-response').textContent=r.response||'Todavía no hay una respuesta publicada por el responsable.';
+    (r.messages||[]).forEach(function(m){var p=document.createElement('p');p.className='public-message';p.textContent=m.author+' — '+formatDate(m.at)+'\n'+m.text;el('case-messages').appendChild(p);});
+  },function(){if(version===lookupVersion)el('tracking-status').textContent='No se ha podido consultar. Comprueba tu conexión e inténtalo más tarde.';});
+}
+function sendMessage(){
+  if(messageBusy)return;
+  var auth=credentialsFromInput(),text=el('message-text').value.trim();
+  if(!auth||!text){el('message-status').textContent='Introduce tu código y el texto de la aportación.';return;}
+  if(pendingMessage&&(auth.reference!==pendingMessage.reference||auth.secret!==pendingMessage.secret)){el('message-status').textContent='Resuelve primero la aportación pendiente con su código original.';return;}
+  if(!pendingMessage){try{pendingMessage={reference:auth.reference,secret:auth.secret,text:text,messageId:randomHex(16)};}catch(error){el('message-status').textContent='No se ha podido generar un identificador seguro.';return;}}
+  var sentMessage=pendingMessage;
+  messageBusy=true;el('message-text').readOnly=true;el('message-button').disabled=true;el('message-status').textContent='Guardando aportación…';
+  var done=false, timer=setTimeout(function(){if(!done)failed();},40000);
+  function failed(){if(pendingMessage!==sentMessage)return;messageBusy=false;el('message-button').disabled=false;el('message-status').textContent='Recepción de la aportación sin confirmar. Reintenta con el mismo código; se conservará el mismo mensaje para evitar duplicados.';}
+  rpc('addCommunicationMessage',sentMessage,function(r){done=true;clearTimeout(timer);if(pendingMessage!==sentMessage)return;messageBusy=false;el('message-button').disabled=false;if(r&&r.ok){pendingMessage=null;el('message-text').value='';el('message-text').readOnly=false;el('message-status').textContent='Aportación registrada.';lookupCase();}else{failed();if(r&&r.message)el('message-status').textContent=r.message;if(r&&r.code==='DATA'){pendingMessage=null;el('message-text').readOnly=false;}}},function(){done=true;clearTimeout(timer);failed();});
+}
+// Al cambiar de código, ocultar los datos consultados previamente.
+el('tracking-code').addEventListener('input',function(){lookupVersion++;el('tracking-result').classList.add('hidden');el('tracking-status').textContent='';});
+rpc('getPublicConfig',null,function(c){
+  serviceReady=!!(c&&c.ready);el('privacy-info').textContent=(c&&c.privacy)||'Información pendiente de completar por la empresa.';el('meeting-info').textContent=(c&&c.meeting)||'Vía de reunión pendiente de configurar.';el('external-info').textContent=(c&&c.external)||'Información pendiente de configurar.';
+  el('service-status').textContent=serviceReady?'Puedes enviar una comunicación o consultar una anterior.':'El canal está pendiente de activación. Consulta las vías alternativas indicadas por la empresa.';setSendButtons(!serviceReady||sending||!!confirmedReceipt);
+},function(){el('service-status').textContent='No se ha podido conectar con el canal. Abre su dirección actual o inténtalo más tarde.';setSendButtons(true);});
+
 </script>
 </body>
 </html>
